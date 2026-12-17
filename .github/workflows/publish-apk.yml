@@ -1,0 +1,91 @@
+name: publish-apk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'latest.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version file
+        id: meta
+        run: |
+          VER=$(jq -r '.version' latest.json)
+          NAME=$(jq -r '.assetName // "TechEmpire.apk"' latest.json)
+          SIZE=$(jq -r '.size // 0' latest.json)
+          SHA=$(jq -r '.sha256 // ""' latest.json)
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$VER asset=$NAME size=$SIZE"
+
+      - name: Download package
+        id: dl
+        run: |
+          OUT="${{ steps.meta.outputs.name }}"
+          URLLIST=$(jq -r '([.sourceUrl] + (.mirrors // [])) | map(select(. != null and . != "")) | .[]' latest.json)
+          OK=0
+          for U in $URLLIST; do
+            echo "::group::try $U"
+            if curl -fL --retry 2 --retry-delay 3 --max-time 900 --connect-timeout 20 -o "$OUT.part" "$U"; then
+              SZ=$(stat -c%s "$OUT.part")
+              if [ "$SZ" -gt 5000000 ]; then
+                mv "$OUT.part" "$OUT"
+                echo "downloaded $SZ bytes from $U"
+                OK=1
+                echo "::endgroup::"
+                break
+              fi
+            fi
+            rm -f "$OUT.part"
+            echo "::endgroup::"
+          done
+          if [ "$OK" != "1" ]; then echo "all download sources failed"; exit 1; fi
+          ACTUAL=$(sha256sum "$OUT" | awk '{print $1}')
+          echo "sha256=$ACTUAL" >> "$GITHUB_OUTPUT"
+          echo "actual sha256: $ACTUAL"
+          EXPECT="${{ steps.meta.outputs.sha }}"
+          if [ -n "$EXPECT" ] && [ "$EXPECT" != "" ] && [ "$ACTUAL" != "$EXPECT" ]; then
+            echo "checksum mismatch (expected $EXPECT)"
+            exit 1
+          fi
+
+      - name: Write release notes
+        run: |
+          {
+            echo "## 科技帝国 v${{ steps.meta.outputs.ver }}";
+            echo "";
+            jq -r '.notes // "本次更新详见游戏内公告。"' latest.json;
+            echo "";
+            echo "| 项目 | 值 |";
+            echo "| --- | --- |";
+            echo "| 版本号 | ${{ steps.meta.outputs.ver }} |";
+            echo "| 安装包 | ${{ steps.meta.outputs.name }} |";
+            echo "| 大小 | $(du -h "${{ steps.meta.outputs.name }}" | cut -f1) |";
+            echo "| SHA-256 | ${{ steps.dl.outputs.sha256 }} |";
+            echo "";
+            echo "安装包长期保存在本页，直接点下方 Assets 里的文件即可下载。";
+            echo "下载不动时可在链接前加上 https://gh-proxy.com/ 再试。";
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.ver }}
+          name: 科技帝国 v${{ steps.meta.outputs.ver }}
+          body_path: RELEASE_NOTES.md
+          files: ${{ steps.meta.outputs.name }}
+          fail_on_unmatched_files: true
+          make_latest: true
