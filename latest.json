@@ -1,0 +1,11 @@
+{
+  "version": "4.3.3",
+  "versionCode": 23,
+  "assetName": "TechEmpire.apk",
+  "size": 62585977,
+  "sha256": "402a6590fe05f82bb8a3bc63b285f76e93d8b758d980707092f93a2de04ec7ce",
+  "releasedAt": "2026-12-18",
+  "sourceUrl": "https://aka.doubaocdn.com/s/apRivxO3pT",
+  "mirrors": [],
+  "notes": "- 更新提示界面重做：头图、版本徽章、按章节分条的改动说明、三层主次按钮\n- 退出存档回到主菜单后，所有存档一律暂停，不会再自己跑时间\n- 菜单上不再挂着游戏内弹窗，重新载入存档自动恢复流动\n- 切后台、息屏时时间暂停，回到游戏接着走\n- 修复同类型事件同时弹出时空白遮罩、按钮点不动的问题"
+}
