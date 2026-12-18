@@ -3,9 +3,9 @@
   "versionCode": 25,
   "assetName": "TechEmpire.apk",
   "size": 62983694,
-  "sha256": "8df007e9f143e26f61b011ca076de4cab858b97c3d658c0fffc073e819069c2b",
+  "sha256": "9b2df385d84024c74d08aa003b095d464187d7d312299b5356cca1ef2c94f71b",
   "releasedAt": "2026-12-19",
-  "sourceUrl": "https://aka.doubaocdn.com/s/dIelfViJhK",
+  "sourceUrl": "https://aka.doubaocdn.com/s/FWQvIuFuQY",
   "mirrors": [],
   "notes": "- 世界地图改用高精度国界数据，海岸线与岛屿轮廓更接近真实版图，新增州、省、一级行政区界线\n- 地图支持滚轮与双指缩放、拖动平移，城市标注随缩放级别分级显示，点击城市可查看人口、所属行政区、潜在用户与门店经营状况\n- 地图侧栏新增全球经营概览与行政区列表，可直接在地图上开设门店，缩放后显示行政区名称\n- 整体经营难度提升：同业公司研发与扩张更快、市场新增用户更少、人力与推广成本上升、公司估值不再随历史累计收入无限膨胀\n- 修复同业新闻在缺少法务资料时可能中断当月结算的问题"
 }
