@@ -34,29 +34,46 @@ jobs:
         id: dl
         run: |
           OUT="${{ steps.meta.outputs.name }}"
+          EXPECT="${{ steps.meta.outputs.sha }}"
           URLLIST=$(jq -r '([.sourceUrl] + (.mirrors // [])) | map(select(. != null and . != "")) | .[]' latest.json)
           OK=0
-          for U in $URLLIST; do
-            echo "::group::try $U"
-            if curl -fL --retry 2 --retry-delay 3 --max-time 900 --connect-timeout 20 -o "$OUT.part" "$U"; then
-              SZ=$(stat -c%s "$OUT.part")
-              if [ "$SZ" -gt 5000000 ]; then
-                mv "$OUT.part" "$OUT"
-                echo "downloaded $SZ bytes from $U"
-                OK=1
-                echo "::endgroup::"
-                break
+          rm -f "$OUT" "$OUT.part"
+          for ROUND in 1 2 3 4; do
+            [ "$OK" = "1" ] && break
+            for U in $URLLIST; do
+              echo "::group::round $ROUND try $U"
+              for I in 1 2 3; do
+                curl -fL -C - --retry 4 --retry-delay 3 --retry-all-errors \
+                  --max-time 1200 --connect-timeout 25 \
+                  --speed-limit 20000 --speed-time 90 \
+                  -A "Mozilla/5.0 (X11; Linux x86_64)" \
+                  -o "$OUT.part" "$U" && break
+                echo "attempt $I failed, retrying"
+                sleep 3
+              done
+              if [ -f "$OUT.part" ]; then
+                SZ=$(stat -c%s "$OUT.part")
+                echo "partial size $SZ"
+                if [ "$SZ" -gt 5000000 ]; then
+                  ACTUAL=$(sha256sum "$OUT.part" | awk '{print $1}')
+                  echo "sha256 candidate: $ACTUAL"
+                  if [ -z "$EXPECT" ] || [ "$ACTUAL" = "$EXPECT" ]; then
+                    mv "$OUT.part" "$OUT"
+                    echo "downloaded $SZ bytes from $U"
+                    OK=1
+                    echo "::endgroup::"
+                    break
+                  fi
+                fi
               fi
-            fi
-            rm -f "$OUT.part"
-            echo "::endgroup::"
+              echo "::endgroup::"
+            done
           done
           if [ "$OK" != "1" ]; then echo "all download sources failed"; exit 1; fi
           ACTUAL=$(sha256sum "$OUT" | awk '{print $1}')
           echo "sha256=$ACTUAL" >> "$GITHUB_OUTPUT"
           echo "actual sha256: $ACTUAL"
-          EXPECT="${{ steps.meta.outputs.sha }}"
-          if [ -n "$EXPECT" ] && [ "$EXPECT" != "" ] && [ "$ACTUAL" != "$EXPECT" ]; then
+          if [ -n "$EXPECT" ] && [ "$ACTUAL" != "$EXPECT" ]; then
             echo "checksum mismatch (expected $EXPECT)"
             exit 1
           fi
