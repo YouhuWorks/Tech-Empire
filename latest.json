@@ -2,10 +2,10 @@
   "version": "6.3.0001",
   "versionCode": 51,
   "assetName": "TechEmpire.apk",
-  "size": 104845953,
-  "sha256": "82787dc7741be1d27b52fcac682593cf2fae27ea5e33a2a80f5a512110c0b1a8",
+  "size": 104845917,
+  "sha256": "85f21522ed9b154cfc33d57c4958fea6483e55195036f899a8cdfd6e19bec55d",
   "releasedAt": "2027-01-02",
-  "sourceUrl": "https://aka.doubaocdn.com/s/0516Q580gF",
+  "sourceUrl": "https://aka.doubaocdn.com/s/VCIsZHzJsw",
   "mirrors": [],
   "notes": "科技帝国 6.3.0001。加载页与欢迎页换成十二幅城市与厂区影像，随包内置、断网也能正常轮换；背景音乐整体改成资本压迫感的快节奏风格，新增六首曲目。科技树重写为一张总图，六个领域同屏，选中领域以大框圈出，缩放可在 0 到 100 之间任意调节。新增科研槽：基础一个，掌握技术数量、领域专精、技术负责人在岗、技术委员会与研究型子公司都能增加槽位，最多六个，可同时攻关多个项目。活动一的配图随包内置，读取失败时自动回退。旧的存档可以直接读，科技与项目进度不变。"
 }
